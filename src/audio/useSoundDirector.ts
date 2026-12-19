@@ -15,7 +15,8 @@ const ITEM_SOUND: Partial<Record<PlaceId, Sfx>> = {
  * Listens to the world and plays the matching sounds: a whoosh for flights,
  * a portal shimmer when stepping into or out of a room, a page turn when a
  * panel opens, each room's own sound when something inside it is chosen,
- * and wings when the owl takes a letter. Music softens indoors.
+ * and wings when the owl takes a letter. Hovering over a place is silent.
+ * Music softens indoors.
  */
 export function useSoundDirector() {
   useEffect(() => {
@@ -32,7 +33,6 @@ export function useSoundDirector() {
         const sound = s.route.item === 'secret' ? 'stone' : ITEM_SOUND[p];
         if (sound) sfx(sound);
       }
-      if (s.hovered && s.hovered !== prev.hovered) sfx('chime');
       if (s.owlFlights > prev.owlFlights) window.setTimeout(() => sfx('wings'), 150);
     });
   }, []);

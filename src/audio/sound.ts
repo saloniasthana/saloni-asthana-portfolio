@@ -1,10 +1,10 @@
 /*
- * All of the academy's sound, made in the browser with the Web Audio API:
- * no audio files to download and no licences to track.
+ * All of the academy's sound, played through the Web Audio API.
  *
- *  - music: a slow, generative theme (a soft pad under celesta-like bells),
- *    brighter over the island and hushed inside rooms
- *  - effects: whoosh, chime, page, stone, crystal, seal, wings, portal, moth, spell
+ *  - music: one looped track, public/audio/theme.mp3 (from Pixabay; see CREDITS.md),
+ *    clear over the island and softer, muffled, inside rooms
+ *  - effects: made in the browser, with no audio files: whoosh, chime, page,
+ *    stone, crystal, seal, wings, portal, moth, spell
  *
  * Rules: nothing sounds before the visitor's first click or key press (browsers
  * insist, and it is polite); music and effects have separate switches that are
@@ -20,7 +20,7 @@ export interface SoundSettings {
 }
 
 const KEY = 'arcane.sound';
-const MUSIC_LEVEL = 0.32;
+const MUSIC_LEVEL = 0.22; // a finished recording is louder than the old synthesized theme
 const SFX_LEVEL = 0.55;
 
 function load(): SoundSettings {
@@ -44,7 +44,6 @@ let noise: AudioBuffer;
 let mood: Mood = 'world';
 let unlocked = false;
 let hidden = false;
-let timer: number | undefined;
 
 /* ───────────── settings (for the HUD's sound menu) ───────────── */
 
@@ -152,82 +151,52 @@ export function setMood(next: Mood) {
   if (mood === next) return;
   mood = next;
   applyLevels(2);
+  applyMoodFilter(2);
 }
 
 /* ───────────── the music ───────────── */
 
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 
-// D major, drifting: Dmaj9 · Bm11 · Gmaj7(#11) · Asus2 (MIDI notes)
-const CHORDS = [
-  { pad: [50, 57, 61, 64, 69], bells: [74, 78, 81, 85, 88] },
-  { pad: [47, 54, 57, 61, 66], bells: [71, 74, 76, 78, 83] },
-  { pad: [43, 50, 54, 59, 61], bells: [74, 78, 79, 81, 86] },
-  { pad: [45, 52, 57, 59, 64], bells: [69, 71, 76, 81, 83] },
-];
-const BAR = 7.5; // seconds per chord
-let nextBar = 0;
-let bar = 0;
+/** The theme: one track, looped. Indoors it sounds muffled, as if through stone walls. */
+const TRACK = `${import.meta.env.BASE_URL}audio/theme.mp3`;
+const OPEN_HZ = 20000; // over the island: the full sound
+const ROOM_HZ = 900; // inside a room: soft and muffled
+let musicFilter: BiquadFilterNode | undefined;
+let loading: Promise<void> | undefined;
 
 function startMusic() {
-  if (!ctx || timer !== undefined) return;
-  nextBar = ctx.currentTime + 0.2;
-  // schedule a little ahead, so timing stays smooth even when the page is busy
-  timer = window.setInterval(scheduleAhead, 250);
-  scheduleAhead();
+  if (!ctx || loading) return;
+  const ac = ctx;
+  // fetched only once music is wanted, after the first click, so the page itself loads no faster or slower
+  loading = fetch(TRACK)
+    .then((r) => {
+      if (!r.ok) throw new Error(`theme: ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((data) => ac.decodeAudioData(data))
+    .then((buffer) => {
+      musicFilter = ac.createBiquadFilter();
+      musicFilter.type = 'lowpass';
+      musicFilter.Q.value = 0.5;
+      musicFilter.frequency.value = mood === 'room' ? ROOM_HZ : OPEN_HZ;
+      musicFilter.connect(musicBus);
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      src.connect(musicFilter);
+      src.start();
+    })
+    .catch(() => {
+      loading = undefined; // no music this time; effects still work, and a later switch-on tries again
+    });
 }
 
-function scheduleAhead() {
-  if (!ctx) return;
-  if (!settings.music) {
-    window.clearInterval(timer);
-    timer = undefined;
-    return;
-  }
-  while (nextBar < ctx.currentTime + 1.5) {
-    if (!hidden) playBar(CHORDS[bar % CHORDS.length], nextBar);
-    nextBar += BAR;
-    bar++;
-  }
-}
-
-function playBar(chord: (typeof CHORDS)[number], t0: number) {
-  const ac = ctx!;
-  // the pad: detuned soft triangles through a low-pass filter that breathes
-  const filter = ac.createBiquadFilter();
-  filter.type = 'lowpass';
-  const bright = mood === 'world' ? 1100 : 650;
-  filter.frequency.setValueAtTime(bright * 0.6, t0);
-  filter.frequency.linearRampToValueAtTime(bright, t0 + BAR * 0.5);
-  filter.frequency.linearRampToValueAtTime(bright * 0.6, t0 + BAR + 2);
-  const padGain = ac.createGain();
-  padGain.gain.setValueAtTime(0, t0);
-  padGain.gain.linearRampToValueAtTime(0.06, t0 + 2.2);
-  padGain.gain.setValueAtTime(0.06, t0 + BAR - 0.5);
-  padGain.gain.linearRampToValueAtTime(0, t0 + BAR + 2.5);
-  filter.connect(padGain);
-  padGain.connect(musicBus);
-  padGain.connect(reverb);
-  for (const n of chord.pad) {
-    for (const detune of [-6, 6]) {
-      const o = ac.createOscillator();
-      o.type = 'triangle';
-      o.frequency.value = midi(n);
-      o.detune.value = detune;
-      o.connect(filter);
-      o.start(t0);
-      o.stop(t0 + BAR + 2.6);
-    }
-  }
-  // the bells: a few notes from the chord, at gentle, uneven moments
-  const count = mood === 'world' ? 5 : 3;
-  let t = t0 + 0.6;
-  for (let i = 0; i < count; i++) {
-    t += 0.5 + Math.random() * 1.2;
-    if (t > t0 + BAR - 0.3) break;
-    const note = chord.bells[Math.floor(Math.random() * chord.bells.length)];
-    bell(midi(note), t, 0.05 + Math.random() * 0.03, musicBus, 2.8);
-  }
+function applyMoodFilter(seconds: number) {
+  if (!ctx || !musicFilter) return;
+  const t = ctx.currentTime;
+  musicFilter.frequency.cancelScheduledValues(t);
+  musicFilter.frequency.setTargetAtTime(mood === 'room' ? ROOM_HZ : OPEN_HZ, t, seconds / 3);
 }
 
 /** A celesta-like bell: a sine with a bright, quickly fading overtone. */
