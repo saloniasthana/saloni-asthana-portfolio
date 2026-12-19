@@ -1,0 +1,78 @@
+import type { Discipline } from '../types/content';
+
+export const disciplines: Discipline[] = [
+  {
+    id: 'interfaces',
+    name: 'The Art of Interfaces',
+    motto: 'Crafting what people see and touch',
+    color: '#5BB8FF',
+    skills: [
+      { name: 'React.js', usedIn: ['vahanhelp-apps', 'quickgpt'] },
+      { name: 'JavaScript', usedIn: ['vahanhelp-apps', 'quickgpt', 'exp-cdac'] },
+      { name: 'TypeScript' },
+      { name: 'Redux' },
+      { name: 'Tailwind CSS' },
+      { name: 'HTML5 & CSS3', usedIn: ['vahanhelp-apps'] },
+      { name: 'Streamlit', usedIn: ['medibot', 'exp-iiita'] },
+    ],
+  },
+  {
+    id: 'forge',
+    name: 'The Backend Forge',
+    motto: 'Where APIs and business logic are hammered into shape',
+    color: '#3DDC97',
+    skills: [
+      { name: 'Node.js', usedIn: ['exp-vahanhelp', 'exp-cdac', 'quickgpt'] },
+      { name: 'Express.js', usedIn: ['exp-vahanhelp', 'exp-cdac', 'quickgpt'] },
+      { name: 'REST APIs', usedIn: ['exp-vahanhelp', 'exp-cdac'] },
+      { name: 'JWT & OTP auth', usedIn: ['exp-vahanhelp', 'quickgpt'] },
+      { name: 'RBAC', usedIn: ['exp-vahanhelp'] },
+      { name: 'Payments (Razorpay, Stripe)', usedIn: ['exp-vahanhelp', 'quickgpt'] },
+      { name: 'Socket.IO' },
+      { name: 'Python', usedIn: ['medibot'] },
+      { name: 'Java' },
+    ],
+  },
+  {
+    id: 'vault',
+    name: 'The Knowledge Vault',
+    motto: 'Keeping data safe, structured and fast',
+    color: '#A47CFF',
+    skills: [
+      { name: 'MongoDB', usedIn: ['exp-vahanhelp', 'quickgpt'] },
+      { name: 'MySQL', usedIn: ['exp-cdac'] },
+      { name: 'PostgreSQL', usedIn: ['medibot'] },
+      { name: 'SQL', usedIn: ['exp-cdac', 'medibot'] },
+    ],
+  },
+  {
+    id: 'cloud',
+    name: 'The Cloud Realm',
+    motto: 'Shipping it, and keeping it running',
+    color: '#FFC44D',
+    skills: [
+      { name: 'AWS EC2', usedIn: ['exp-vahanhelp'] },
+      { name: 'Amazon S3', usedIn: ['exp-vahanhelp'] },
+      { name: 'AWS IAM' },
+      { name: 'Git & GitHub' },
+      { name: 'Postman', usedIn: ['exp-cdac'] },
+      { name: 'VS Code' },
+    ],
+  },
+  {
+    id: 'oracle',
+    name: "The Oracle's Sight",
+    motto: 'Teaching software to read and reason',
+    color: '#FF7EB6',
+    skills: [
+      { name: 'LangChain', usedIn: ['medibot', 'exp-iiita'] },
+      { name: 'RAG', usedIn: ['medibot', 'exp-iiita'] },
+      { name: 'FAISS', usedIn: ['medibot', 'exp-iiita'] },
+      { name: 'Hugging Face', usedIn: ['medibot', 'exp-iiita'] },
+      { name: 'LLaMA 2', usedIn: ['exp-iiita'] },
+      { name: 'Qwen2.5', usedIn: ['medibot'] },
+      { name: 'Gemini API', usedIn: ['quickgpt'] },
+      { name: 'Prompt engineering', usedIn: ['exp-iiita'] },
+    ],
+  },
+];

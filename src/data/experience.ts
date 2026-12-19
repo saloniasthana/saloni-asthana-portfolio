@@ -1,0 +1,73 @@
+import type { Experience } from '../types/content';
+
+/** Ordered bottom floor → top floor (oldest → newest). */
+export const experience: Experience[] = [
+  {
+    id: 'exp-foundation',
+    floor: 'Ground floor',
+    hall: 'The Engineering Foundation',
+    role: 'B.Tech, Electronics & Communication Engineering',
+    org: 'Dr. Rammanohar Lohia Avadh University',
+    short: 'B.Tech, RML Avadh University',
+    location: 'Ayodhya, Uttar Pradesh',
+    period: 'Graduated July 2025',
+    kind: 'education',
+    bullets: [
+      'Graduated with a CGPA of 7.8/10.',
+      'Built strong computer-science fundamentals alongside the degree: data structures and algorithms, OOP, DBMS, operating systems, computer networks and system design.',
+    ],
+    tech: ['DSA', 'OOP', 'DBMS', 'OS', 'Networks'],
+  },
+  {
+    id: 'exp-iiita',
+    floor: 'Floor I',
+    hall: 'The AI Research Chamber',
+    role: 'Generative AI Intern',
+    org: 'Indian Institute of Information Technology (IIIT) Allahabad',
+    short: 'IIIT Allahabad',
+    location: 'Prayagraj, Uttar Pradesh',
+    period: 'May 2024 – July 2024',
+    kind: 'work',
+    bullets: [
+      'Developed a medical chatbot using LLaMA 2, LangChain and Hugging Face to generate context-aware responses to medical queries.',
+      'Applied Retrieval-Augmented Generation (RAG), prompt engineering and FAISS semantic search to retrieve relevant information from medical documents.',
+      'Built the chatbot interface with Streamlit.',
+    ],
+    tech: ['LLaMA 2', 'LangChain', 'Hugging Face', 'RAG', 'FAISS', 'Streamlit'],
+  },
+  {
+    id: 'exp-cdac',
+    floor: 'Floor II',
+    hall: 'The Development Laboratory',
+    role: 'Backend Developer',
+    org: 'Centre for Development of Advanced Computing (CDAC Mohali)',
+    short: 'CDAC Mohali',
+    location: 'Mohali, Punjab',
+    period: 'September 2025 – April 2026',
+    kind: 'work',
+    bullets: [
+      'Developed backend functionality for eMulazim, an Employee Management System, using Node.js, Express.js, JavaScript and MySQL.',
+      'Worked on the Procurement Management and Centre Master modules: business logic, database operations and RESTful API endpoints.',
+      'Tested and debugged APIs with Postman and integrated backend services with the Angular frontend.',
+    ],
+    tech: ['Node.js', 'Express.js', 'JavaScript', 'MySQL', 'REST APIs', 'Postman', 'Angular'],
+  },
+  {
+    id: 'exp-vahanhelp',
+    floor: 'Floor III',
+    hall: 'The Software Engineering Tower',
+    role: 'Software Engineer',
+    org: 'VahanHelp Pvt. Ltd.',
+    short: 'VahanHelp',
+    location: 'Noida, Uttar Pradesh',
+    period: 'June 2026 – Present',
+    kind: 'work',
+    bullets: [
+      'Independently develop and maintain two production applications, VahanHelp.in and ParivahanMitra CRM, owning frontend and backend end to end on the MERN stack.',
+      'Design and implement RESTful APIs, backend business logic and database operations for vehicle-related service workflows.',
+      'Integrated third-party services (Challan V2, RC Verification, Razorpay and WhatsApp APIs) and implemented OTP-based authentication and role-based access control (RBAC).',
+      'Manage production deployment and maintenance on AWS EC2 and Amazon S3, while building responsive interfaces and improving CRM features.',
+    ],
+    tech: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Razorpay', 'WhatsApp API', 'RBAC', 'AWS EC2', 'S3'],
+  },
+];
